@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>IQWorks.ConsentIQ</RootNamespace>
+    <AssemblyName>IQWorks.ConsentIQ</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>true</IsPackable>
+
+    <PackageId>IQWorks.ConsentIQ</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>IQWorks</Authors>
+    <Company>IQWorks</Company>
+    <Product>ConsentIQ</Product>
+    <Copyright>Copyright (c) 2026 IQWorks</Copyright>
+    <Description>ConsentIQ server SDK for .NET: record and check consent for DPDP, GDPR and PDPL from your backend, send events through an inbound webhook, and verify the webhooks ConsentIQ sends.</Description>
+    <PackageTags>consent;dpdp;gdpr;pdpl;privacy;consentiq</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/iqworksai/consentiq-dotnet</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/iqworksai/consentiq-dotnet</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <!-- The package ships the assembly and its XML docs only: no PDB inside it and no snupkg beside it. -->
+    <IncludeSymbols>false</IncludeSymbols>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>

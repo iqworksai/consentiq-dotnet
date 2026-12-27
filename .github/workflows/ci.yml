@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    name: build (.NET ${{ matrix.dotnet }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dotnet: '8.0.x'
+            tfm: net8.0
+          - dotnet: '9.0.x'
+            tfm: net9.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out the conformance vectors
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: iqworksai/consentiq-sdk-tests
+          ref: 35a99ba534ea0bdd4eb86b3a97a6fc0eac762b2d # v0.1.0
+          path: consentiq-sdk-tests
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        id: setup
+        with:
+          dotnet-version: ${{ matrix.dotnet }}
+
+      # The runner image carries a newer SDK, which dotnet picks unless global.json names this leg's.
+      - name: Use this leg's SDK
+        env:
+          SDK_VERSION: ${{ steps.setup.outputs.dotnet-version }}
+        run: |
+          printf '{ "sdk": { "version": "%s", "rollForward": "disable" } }\n' "$SDK_VERSION" > global.json
+          dotnet --version
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Check formatting
+        run: dotnet format --verify-no-changes --no-restore --verbosity diagnostic
+
+      - name: Build
+        run: dotnet build -c Release -p:TestTargetFramework=${{ matrix.tfm }}
+
+      - name: Test
+        env:
+          CONSENTIQ_SDK_VECTORS: ${{ github.workspace }}/consentiq-sdk-tests/vectors/vectors.json
+        run: dotnet test -c Release --no-build -p:TestTargetFramework=${{ matrix.tfm }} --logger "console;verbosity=normal"
+
+      - name: The vector test fails on a wrong expected value
+        if: matrix.dotnet == '8.0.x'
+        run: |
+          jq '.identityToken.sign[0].expected |= (.[:-1] + (if endswith("0") then "1" else "0" end))' \
+            consentiq-sdk-tests/vectors/vectors.json > "$RUNNER_TEMP/broken-vectors.json"
+          if CONSENTIQ_SDK_VECTORS="$RUNNER_TEMP/broken-vectors.json" dotnet test -c Release --no-build \
+              -p:TestTargetFramework=${{ matrix.tfm }} --filter "Category=Vectors"; then
+            echo "The vector test passed against a broken vector" >&2
+            exit 1
+          fi
+
+      - name: Pack
+        if: matrix.dotnet == '8.0.x'
+        run: dotnet pack src/IQWorks.ConsentIQ -c Release --no-build -o artifacts
+
+      - name: Check the package contents
+        if: matrix.dotnet == '8.0.x'
+        run: |
+          unzip -l artifacts/IQWorks.ConsentIQ.0.1.0.nupkg | tee "$RUNNER_TEMP/contents.txt"
+          grep -q 'lib/net8.0/IQWorks.ConsentIQ.dll' "$RUNNER_TEMP/contents.txt"
+          grep -q 'lib/net8.0/IQWorks.ConsentIQ.xml' "$RUNNER_TEMP/contents.txt"
+          grep -q 'README.md' "$RUNNER_TEMP/contents.txt"
+          if grep -q '\.pdb' "$RUNNER_TEMP/contents.txt"; then echo "The package carries a PDB" >&2; exit 1; fi
+          if ls artifacts/*.snupkg 2>/dev/null; then echo "A symbols package was produced" >&2; exit 1; fi
+
+  test:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every build leg passed
+        run: test "${{ needs.build.result }}" = "success"
