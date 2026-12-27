@@ -246,7 +246,7 @@ public sealed record ConsentCreatedEvent
     [JsonRequired]
     public string Type { get; init; } = default!;
 
-    /// <summary>The webhook contract version, 2026-09-10 today.</summary>
+    /// <summary>The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes.</summary>
     [JsonPropertyName("version")]
     [JsonRequired]
     public string Version { get; init; } = default!;
@@ -693,7 +693,7 @@ public sealed record ConsentUpdatedEvent
     [JsonRequired]
     public string Type { get; init; } = default!;
 
-    /// <summary>The webhook contract version, 2026-09-10 today.</summary>
+    /// <summary>The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes.</summary>
     [JsonPropertyName("version")]
     [JsonRequired]
     public string Version { get; init; } = default!;
@@ -927,7 +927,7 @@ public sealed record ConsentWebhookEvent
     [JsonRequired]
     public string Type { get; init; } = default!;
 
-    /// <summary>The webhook contract version, 2026-09-10 today.</summary>
+    /// <summary>The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes.</summary>
     [JsonPropertyName("version")]
     [JsonRequired]
     public string Version { get; init; } = default!;
@@ -1055,7 +1055,7 @@ public sealed record ConsentWithdrawnEvent
     [JsonRequired]
     public string Type { get; init; } = default!;
 
-    /// <summary>The webhook contract version, 2026-09-10 today.</summary>
+    /// <summary>The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes.</summary>
     [JsonPropertyName("version")]
     [JsonRequired]
     public string Version { get; init; } = default!;
@@ -1112,7 +1112,7 @@ public sealed record DsrAssignedEvent
     [JsonRequired]
     public string Type { get; init; } = default!;
 
-    /// <summary>The webhook contract version, 2026-09-10 today.</summary>
+    /// <summary>The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes.</summary>
     [JsonPropertyName("version")]
     [JsonRequired]
     public string Version { get; init; } = default!;
@@ -1169,7 +1169,7 @@ public sealed record DsrCreatedEvent
     [JsonRequired]
     public string Type { get; init; } = default!;
 
-    /// <summary>The webhook contract version, 2026-09-10 today.</summary>
+    /// <summary>The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes.</summary>
     [JsonPropertyName("version")]
     [JsonRequired]
     public string Version { get; init; } = default!;
@@ -1226,7 +1226,7 @@ public sealed record DsrOverdueEvent
     [JsonRequired]
     public string Type { get; init; } = default!;
 
-    /// <summary>The webhook contract version, 2026-09-10 today.</summary>
+    /// <summary>The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes.</summary>
     [JsonPropertyName("version")]
     [JsonRequired]
     public string Version { get; init; } = default!;
@@ -1283,7 +1283,7 @@ public sealed record DsrStatusChangedEvent
     [JsonRequired]
     public string Type { get; init; } = default!;
 
-    /// <summary>The webhook contract version, 2026-09-10 today.</summary>
+    /// <summary>The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes.</summary>
     [JsonPropertyName("version")]
     [JsonRequired]
     public string Version { get; init; } = default!;
@@ -1436,7 +1436,7 @@ public sealed record DsrWebhookEvent
     [JsonRequired]
     public string Type { get; init; } = default!;
 
-    /// <summary>The webhook contract version, 2026-09-10 today.</summary>
+    /// <summary>The webhook contract version, a date in YYYY-MM-DD form. A new version is announced when the contract changes.</summary>
     [JsonPropertyName("version")]
     [JsonRequired]
     public string Version { get; init; } = default!;
